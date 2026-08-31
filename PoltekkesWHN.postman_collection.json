@@ -1,0 +1,1745 @@
+{
+  "info": {
+    "_postman_id": "63d0890b-95f1-4b95-a58b-a9e99345ea9a",
+    "name": "PoltekkesWHN",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "47972945"
+  },
+  "item": [
+    {
+      "name": "ADMIN",
+      "item": [
+        {
+          "name": "REGISTER",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiMGQ4Njk5NGYtNjhhOC00YmNkLTk1NTQtOTUzOGY2NmM1NjJjIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3NzMzNDA4LCJleHAiOjE3ODc4MTk4MDh9.1UesczlxmKsjCTgqwcJIKadzMJ9KqYzAy21_Dafq5Mo",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"aaa@gmail.com\",\n    \"password\": \"aaaaaaa\",\n    \"fullName\":\"a\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE-URL}}/admins",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "admins"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SHOW ALL",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiMGQ4Njk5NGYtNjhhOC00YmNkLTk1NTQtOTUzOGY2NmM1NjJjIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3ODA2NTI5LCJleHAiOjE3ODc4OTI5Mjl9.OdNMT5UeGqv_vIMY_Cjh1i0UPOKbxccGrRVvcs94wp4",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/admins?page=1&limit=10&search=Manyu&sortBy=createdAt&sortOrder=desc",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "admins"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "type": "text"
+                },
+                {
+                  "key": "search",
+                  "value": "Manyu",
+                  "type": "text"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "createdAt",
+                  "type": "text"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "desc",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SHOW BY ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiMGQ4Njk5NGYtNjhhOC00YmNkLTk1NTQtOTUzOGY2NmM1NjJjIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3NzMzNDA4LCJleHAiOjE3ODc4MTk4MDh9.1UesczlxmKsjCTgqwcJIKadzMJ9KqYzAy21_Dafq5Mo",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/admins/4824f5d3-e092-4480-bb22-b145bcf62665",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "admins",
+                "4824f5d3-e092-4480-bb22-b145bcf62665"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SHOW ME",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiMGQ4Njk5NGYtNjhhOC00YmNkLTk1NTQtOTUzOGY2NmM1NjJjIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3ODA1NjU2LCJleHAiOjE3ODc4OTIwNTZ9.I6FZSCEGTWnf6cekwjiFfLMEfZ_Oeojmd-UAY_29haw",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/admins/me",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "admins",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UPDATE",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiMGQ4Njk5NGYtNjhhOC00YmNkLTk1NTQtOTUzOGY2NmM1NjJjIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3NzMzNDA4LCJleHAiOjE3ODc4MTk4MDh9.1UesczlxmKsjCTgqwcJIKadzMJ9KqYzAy21_Dafq5Mo",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"fullName\": \"adi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE-URL}}/admins/4824f5d3-e092-4480-bb22-b145bcf62665",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "admins",
+                "4824f5d3-e092-4480-bb22-b145bcf62665"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DROP",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/admins/4824f5d3-e092-4480-bb22-b145bcf62665",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "admins",
+                "4824f5d3-e092-4480-bb22-b145bcf62665"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "SCHEDULE",
+      "item": [
+        {
+          "name": "REGISTER",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiY2EwMTY4NjktNmFiNy00MzJiLTgwOGEtODljZGNkYzMyZTY4Iiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3OTI2MDkyLCJleHAiOjE3ODgwMTI0OTJ9.ruj6Nfzvezlidfe2pZ37vPqs4cfJ4T5_fHoov4mD5bc",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseId\": \"bb1339b7-00ca-40d2-ba33-bdd9e0dca1ab\",\n  \"day\": \"MONDAY\",\n  \"startTime\": \"08:00\",\n  \"endTime\": \"10:30\",\n  \"room\": \"Ruang Amarta 201\",\n  \"lecturer\": \"Ns. Budi Santoso, S.Kep., M.Kep.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE-URL}}/schedules",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "schedules"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SHOW ALL",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiY2EwMTY4NjktNmFiNy00MzJiLTgwOGEtODljZGNkYzMyZTY4Iiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3OTI2MDkyLCJleHAiOjE3ODgwMTI0OTJ9.ruj6Nfzvezlidfe2pZ37vPqs4cfJ4T5_fHoov4mD5bc",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/schedules?page=1&limit=10&search=Manyu&sortBy=createdAt&sortOrder=desc",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "schedules"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "type": "text"
+                },
+                {
+                  "key": "search",
+                  "value": "Manyu",
+                  "type": "text"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "createdAt",
+                  "type": "text"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "desc",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SHOW BY ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiY2EwMTY4NjktNmFiNy00MzJiLTgwOGEtODljZGNkYzMyZTY4Iiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3OTI2MDkyLCJleHAiOjE3ODgwMTI0OTJ9.ruj6Nfzvezlidfe2pZ37vPqs4cfJ4T5_fHoov4mD5bc",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/schedules/fd43202d-b9a7-4f05-b2d0-30f2f499df3a",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "schedules",
+                "fd43202d-b9a7-4f05-b2d0-30f2f499df3a"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SHOW ME",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiMGQ4Njk5NGYtNjhhOC00YmNkLTk1NTQtOTUzOGY2NmM1NjJjIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3ODA1NjU2LCJleHAiOjE3ODc4OTIwNTZ9.I6FZSCEGTWnf6cekwjiFfLMEfZ_Oeojmd-UAY_29haw",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/admins/me",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "admins",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UPDATE",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiY2EwMTY4NjktNmFiNy00MzJiLTgwOGEtODljZGNkYzMyZTY4Iiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3OTI2MDkyLCJleHAiOjE3ODgwMTI0OTJ9.ruj6Nfzvezlidfe2pZ37vPqs4cfJ4T5_fHoov4mD5bc",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startTime\": \"09:00\",\n  \"endTime\": \"11:30\",\n  \"room\": \"Lab Simulasi Keperawatan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE-URL}}/schedules/fd43202d-b9a7-4f05-b2d0-30f2f499df3a",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "schedules",
+                "fd43202d-b9a7-4f05-b2d0-30f2f499df3a"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DROP",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiY2EwMTY4NjktNmFiNy00MzJiLTgwOGEtODljZGNkYzMyZTY4Iiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3OTI2MDkyLCJleHAiOjE3ODgwMTI0OTJ9.ruj6Nfzvezlidfe2pZ37vPqs4cfJ4T5_fHoov4mD5bc",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/schedules/4824f5d3-e092-4480-bb22-b145bcf62665",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "schedules",
+                "4824f5d3-e092-4480-bb22-b145bcf62665"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "ATTENDANCE",
+      "item": [
+        {
+          "name": "SCAN ATTENDANCE",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiY2EwMTY4NjktNmFiNy00MzJiLTgwOGEtODljZGNkYzMyZTY4Iiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3OTI2MDkyLCJleHAiOjE3ODgwMTI0OTJ9.ruj6Nfzvezlidfe2pZ37vPqs4cfJ4T5_fHoov4mD5bc",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"event-uuid-123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE-URL}}/attendances/scan",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "attendances",
+                "scan"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SHOW ALL EVENT",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiY2EwMTY4NjktNmFiNy00MzJiLTgwOGEtODljZGNkYzMyZTY4Iiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3OTI2MDkyLCJleHAiOjE3ODgwMTI0OTJ9.ruj6Nfzvezlidfe2pZ37vPqs4cfJ4T5_fHoov4mD5bc",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/attendances/event/0c958f5e-2194-4545-bd66-edfb83c5d81a?page=1&limit=5&search=Pemrograman Web&sortBy=scannedAt&sortOrder=desc",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "attendances",
+                "event",
+                "0c958f5e-2194-4545-bd66-edfb83c5d81a"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "limit",
+                  "value": "5",
+                  "type": "text"
+                },
+                {
+                  "key": "search",
+                  "value": "Pemrograman Web",
+                  "type": "text"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "scannedAt",
+                  "type": "text"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "desc",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SHOW ME",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiMTA0MjY5MmYtOGZlZi00ZmY0LTk1ZjEtN2M3MDJhOWViZjE4Iiwicm9sZSI6IlNUVURFTlQiLCJpYXQiOjE3ODc5Mjg3NDcsImV4cCI6MTc4ODAxNTE0N30.Km-x8vfQMVvGzawgM7At4WKfy-QNqpwpBFL3p9OVFZg",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/attendances/me?page=1&limit=5&search=Pemrograman Web&sortBy=scannedAt&sortOrder=desc",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "attendances",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "limit",
+                  "value": "5",
+                  "type": "text"
+                },
+                {
+                  "key": "search",
+                  "value": "Pemrograman Web",
+                  "type": "text"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "scannedAt",
+                  "type": "text"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "desc",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DROP",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{BASE-URL}}/attendances/event/0c958f5e-2194-4545-bd66-edfb83c5d81a",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "attendances",
+                "event",
+                "0c958f5e-2194-4545-bd66-edfb83c5d81a"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SHOW ALL ATTENDANCE",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiY2EwMTY4NjktNmFiNy00MzJiLTgwOGEtODljZGNkYzMyZTY4Iiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3OTI2MDkyLCJleHAiOjE3ODgwMTI0OTJ9.ruj6Nfzvezlidfe2pZ37vPqs4cfJ4T5_fHoov4mD5bc",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE-URL}}/attendances/?page=1&limit=5&search=Pemrograman Web&sortBy=scannedAt&sortOrder=desc",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "attendances",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                },
+                {
+                  "key": "search",
+                  "value": "Pemrograman Web"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "scannedAt"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "desc"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "EVENT",
+      "item": [
+        {
+          "name": "REGISTER",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiY2EwMTY4NjktNmFiNy00MzJiLTgwOGEtODljZGNkYzMyZTY4Iiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3OTI2MDkyLCJleHAiOjE3ODgwMTI0OTJ9.ruj6Nfzvezlidfe2pZ37vPqs4cfJ4T5_fHoov4mD5bc",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Pertemuan 1 - Praktikum Keperawatan\",\n  \"date\": \"2026-08-28T08:00:00.000Z\",\n  \"durationMin\": 45,\n  \"scheduleId\": \"a2fe75f7-a277-437e-9c34-c33bada7b784\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE-URL}}/events",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "events"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SHOW ALL",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiY2EwMTY4NjktNmFiNy00MzJiLTgwOGEtODljZGNkYzMyZTY4Iiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3OTI2MDkyLCJleHAiOjE3ODgwMTI0OTJ9.ruj6Nfzvezlidfe2pZ37vPqs4cfJ4T5_fHoov4mD5bc",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/events?page=1&limit=10&search=Manyu&sortBy=createdAt&sortOrder=desc",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "events"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "type": "text"
+                },
+                {
+                  "key": "search",
+                  "value": "Manyu",
+                  "type": "text"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "createdAt",
+                  "type": "text"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "desc",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SHOW BY ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiY2EwMTY4NjktNmFiNy00MzJiLTgwOGEtODljZGNkYzMyZTY4Iiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3OTI2MDkyLCJleHAiOjE3ODgwMTI0OTJ9.ruj6Nfzvezlidfe2pZ37vPqs4cfJ4T5_fHoov4mD5bc",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/schedules/fd43202d-b9a7-4f05-b2d0-30f2f499df3a",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "schedules",
+                "fd43202d-b9a7-4f05-b2d0-30f2f499df3a"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TOOGLE STATUS",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiMGQ4Njk5NGYtNjhhOC00YmNkLTk1NTQtOTUzOGY2NmM1NjJjIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3ODA1NjU2LCJleHAiOjE3ODc4OTIwNTZ9.I6FZSCEGTWnf6cekwjiFfLMEfZ_Oeojmd-UAY_29haw",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/events/toogle",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "events",
+                "toogle"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UPDATE",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiY2EwMTY4NjktNmFiNy00MzJiLTgwOGEtODljZGNkYzMyZTY4Iiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3OTI2MDkyLCJleHAiOjE3ODgwMTI0OTJ9.ruj6Nfzvezlidfe2pZ37vPqs4cfJ4T5_fHoov4mD5bc",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\":\"dih\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE-URL}}/events/f2243293-a66b-4a42-83be-a7ef8c5ef8d1",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "events",
+                "f2243293-a66b-4a42-83be-a7ef8c5ef8d1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DROP",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiY2EwMTY4NjktNmFiNy00MzJiLTgwOGEtODljZGNkYzMyZTY4Iiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3OTI2MDkyLCJleHAiOjE3ODgwMTI0OTJ9.ruj6Nfzvezlidfe2pZ37vPqs4cfJ4T5_fHoov4mD5bc",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/events/f2243293-a66b-4a42-83be-a7ef8c5ef8d1",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "events",
+                "f2243293-a66b-4a42-83be-a7ef8c5ef8d1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "COURSE",
+      "item": [
+        {
+          "name": "REGISTER",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiMGQ4Njk5NGYtNjhhOC00YmNkLTk1NTQtOTUzOGY2NmM1NjJjIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3NzMzNDA4LCJleHAiOjE3ODc4MTk4MDh9.1UesczlxmKsjCTgqwcJIKadzMJ9KqYzAy21_Dafq5Mo",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"aaa@gmail.com\",\n    \"password\": \"aaaaaaa\",\n    \"fullName\":\"a\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE-URL}}/admins",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "admins"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SHOW ALL",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiY2EwMTY4NjktNmFiNy00MzJiLTgwOGEtODljZGNkYzMyZTY4Iiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3OTI2MDkyLCJleHAiOjE3ODgwMTI0OTJ9.ruj6Nfzvezlidfe2pZ37vPqs4cfJ4T5_fHoov4mD5bc",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/courses?page=1&limit=10&search=Manyu&sortBy=createdAt&sortOrder=desc",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "courses"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "type": "text"
+                },
+                {
+                  "key": "search",
+                  "value": "Manyu",
+                  "type": "text"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "createdAt",
+                  "type": "text"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "desc",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SHOW BY ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiY2EwMTY4NjktNmFiNy00MzJiLTgwOGEtODljZGNkYzMyZTY4Iiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3OTI2MDkyLCJleHAiOjE3ODgwMTI0OTJ9.ruj6Nfzvezlidfe2pZ37vPqs4cfJ4T5_fHoov4mD5bc",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/courses/ba3f0c1b-3608-4fae-a594-6e0e47f95aa0",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "courses",
+                "ba3f0c1b-3608-4fae-a594-6e0e47f95aa0"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UPDATE",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiY2EwMTY4NjktNmFiNy00MzJiLTgwOGEtODljZGNkYzMyZTY4Iiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3OTI2MDkyLCJleHAiOjE3ODgwMTI0OTJ9.ruj6Nfzvezlidfe2pZ37vPqs4cfJ4T5_fHoov4mD5bc",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Keperawatan Dasar I (Teori & Praktik)\",\n  \"sks\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE-URL}}/courses/ba3f0c1b-3608-4fae-a594-6e0e47f95aa0",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "courses",
+                "ba3f0c1b-3608-4fae-a594-6e0e47f95aa0"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DROP",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiY2EwMTY4NjktNmFiNy00MzJiLTgwOGEtODljZGNkYzMyZTY4Iiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3OTI2MDkyLCJleHAiOjE3ODgwMTI0OTJ9.ruj6Nfzvezlidfe2pZ37vPqs4cfJ4T5_fHoov4mD5bc",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/courses/ba3f0c1b-3608-4fae-a594-6e0e47f95aa0",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "courses",
+                "ba3f0c1b-3608-4fae-a594-6e0e47f95aa0"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SHOW ALL PRODI",
+          "request": {
+            "method": "GET",
+            "header": []
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "STUDENT",
+      "item": [
+        {
+          "name": "REGISTER",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"mahasiswa.baru@mail.com\",\n  \"password\": \"password123\",\n  \"fullName\": \"Budi Santoso\",\n  \"phoneNumber\": \"081234567890\",\n  \"birthPlace\": \"Malang\",\n  \"birthDate\": \"2005-08-17\",\n  \"gender\": \"MALE\",\n  \"prodiSelected\": \"Teknik Informatika\",\n  \"tahunAjaran\": \"2026/2027\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE-URL}}/students",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "students"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SHOW ALL",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiMGQ4Njk5NGYtNjhhOC00YmNkLTk1NTQtOTUzOGY2NmM1NjJjIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3NzMzNDA4LCJleHAiOjE3ODc4MTk4MDh9.1UesczlxmKsjCTgqwcJIKadzMJ9KqYzAy21_Dafq5Mo",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/students?page=1&quantity=10&search=a",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "students"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "quantity",
+                  "value": "10"
+                },
+                {
+                  "key": "search",
+                  "value": "a"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SHOW BY ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiMGQ4Njk5NGYtNjhhOC00YmNkLTk1NTQtOTUzOGY2NmM1NjJjIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3NzMzNDA4LCJleHAiOjE3ODc4MTk4MDh9.1UesczlxmKsjCTgqwcJIKadzMJ9KqYzAy21_Dafq5Mo",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/students/f7a9ac2c-f88b-47c6-9213-89655d8b5b03",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "students",
+                "f7a9ac2c-f88b-47c6-9213-89655d8b5b03"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SHOW ME",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiMGQ4Njk5NGYtNjhhOC00YmNkLTk1NTQtOTUzOGY2NmM1NjJjIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3ODA1NjU2LCJleHAiOjE3ODc4OTIwNTZ9.I6FZSCEGTWnf6cekwjiFfLMEfZ_Oeojmd-UAY_29haw",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/students/me",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "students",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UPDATE",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiMGQ4Njk5NGYtNjhhOC00YmNkLTk1NTQtOTUzOGY2NmM1NjJjIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3NzMzNDA4LCJleHAiOjE3ODc4MTk4MDh9.1UesczlxmKsjCTgqwcJIKadzMJ9KqYzAy21_Dafq5Mo",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nim\": \"202611001\",\n  \"status\": \"REGISTERED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE-URL}}/students/f7a9ac2c-f88b-47c6-9213-89655d8b5b03",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "students",
+                "f7a9ac2c-f88b-47c6-9213-89655d8b5b03"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DROP",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiMGQ4Njk5NGYtNjhhOC00YmNkLTk1NTQtOTUzOGY2NmM1NjJjIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3NzMzNDA4LCJleHAiOjE3ODc4MTk4MDh9.1UesczlxmKsjCTgqwcJIKadzMJ9KqYzAy21_Dafq5Mo",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/students/f7a9ac2c-f88b-47c6-9213-89655d8b5b03",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "students",
+                "f7a9ac2c-f88b-47c6-9213-89655d8b5b03"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "USER",
+      "item": [
+        {
+          "name": "REGISTER",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"a@gmail.com\",\n    \"password\": \"aaaaaa\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE-URL}}/users",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SHOW ALL",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiY2EwMTY4NjktNmFiNy00MzJiLTgwOGEtODljZGNkYzMyZTY4Iiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzg3OTI2MDkyLCJleHAiOjE3ODgwMTI0OTJ9.ruj6Nfzvezlidfe2pZ37vPqs4cfJ4T5_fHoov4mD5bc",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/users?page=1&limit=10&search=Manyu&sortBy=createdAt&sortOrder=desc",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "type": "text"
+                },
+                {
+                  "key": "search",
+                  "value": "Manyu",
+                  "type": "text"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "createdAt",
+                  "type": "text"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "desc",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SHOW BY ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwibmFtZSI6ImEiLCJyb2xlIjoiQ1VTVE9NRVIiLCJpYXQiOjE3Nzc5NTI5NjAsImV4cCI6MTc3Nzk1NDQwMH0.v3mM-CAT8IJD2H4IgVVIDT-DcLiNNdC98LLOZTr53-4",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/customers/1",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "customers",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SHOW ME",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_13an}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/users/me",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "UPDATE",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"role\": \"ADMIN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BASE-URL}}/users/16657a7c-9d61-4238-b992-dc2fb0ca6f13",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "users",
+                "16657a7c-9d61-4238-b992-dc2fb0ca6f13"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DROP",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwibmFtZSI6ImEiLCJyb2xlIjoiQ1VTVE9NRVIiLCJpYXQiOjE3Nzc5NTI5NjAsImV4cCI6MTc3Nzk1NDQwMH0.v3mM-CAT8IJD2H4IgVVIDT-DcLiNNdC98LLOZTr53-4",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "app-key",
+                "value": "{{APP-KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE-URL}}/game/1",
+              "host": [
+                "{{BASE-URL}}"
+              ],
+              "path": [
+                "game",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "AUTHENTICATION",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "app-key",
+            "value": "{{APP-KEY}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"username\":\"c\",\n    \"password\":\"c\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE-URL}}/auth",
+          "host": [
+            "{{BASE-URL}}"
+          ],
+          "path": [
+            "auth"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "BASE-URL",
+      "value": ""
+    },
+    {
+      "key": "json_web_token_13an",
+      "secret": true
+    }
+  ]
+}
