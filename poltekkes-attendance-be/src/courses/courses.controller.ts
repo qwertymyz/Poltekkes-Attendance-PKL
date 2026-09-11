@@ -1,8 +1,18 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Query,
+} from '@nestjs/common';
 import { CoursesService } from './courses.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
-import { RoleGuard, Roles } from '../helper/roles-guard'; 
+import { RoleGuard, Roles } from '../helper/roles-guard';
 import { AuthGuard } from '@nestjs/passport';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 

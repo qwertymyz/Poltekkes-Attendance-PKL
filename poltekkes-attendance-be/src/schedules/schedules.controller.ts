@@ -1,8 +1,20 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req, NotFoundException, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Req,
+  NotFoundException,
+  Query,
+} from '@nestjs/common';
 import { SchedulesService } from './schedules.service';
 import { CreateScheduleDto } from './dto/create-schedule.dto';
 import { UpdateScheduleDto } from './dto/update-schedule.dto';
-import { RoleGuard, Roles } from '../helper/roles-guard'; 
+import { RoleGuard, Roles } from '../helper/roles-guard';
 import { AuthGuard } from '@nestjs/passport';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 import { DayOfWeek } from '@prisma/client';
@@ -30,10 +42,12 @@ export class SchedulesController {
   @Get('me')
   @Roles('STUDENT')
   async getMySchedule(@Req() req) {
-    const userId = req.user.id
+    const userId = req.user.id;
 
     if (!userId) {
-      throw new NotFoundException('User ID tidak ditemukan dalam token payload');
+      throw new NotFoundException(
+        'User ID tidak ditemukan dalam token payload',
+      );
     }
 
     return this.schedulesService.findMySchedule(userId);
@@ -46,7 +60,10 @@ export class SchedulesController {
 
   @Patch(':id')
   @Roles('ADMIN')
-  update(@Param('id') id: string, @Body() updateScheduleDto: UpdateScheduleDto) {
+  update(
+    @Param('id') id: string,
+    @Body() updateScheduleDto: UpdateScheduleDto,
+  ) {
     return this.schedulesService.update(id, updateScheduleDto);
   }
 

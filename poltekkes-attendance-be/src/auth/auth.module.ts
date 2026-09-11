@@ -15,7 +15,7 @@ import { JwtModule } from '@nestjs/jwt';
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.register({
       secret: process.env.JWT_SECRET || 'secret-word',
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
       signOptions: { expiresIn: (process.env.JWT_EXPIRATION as any) || '1d' },
     }),
   ],

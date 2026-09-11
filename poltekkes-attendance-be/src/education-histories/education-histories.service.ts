@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, InternalServerErrorException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateEducationHistoryDto } from './dto/create-education-history.dto';
 
@@ -7,7 +7,9 @@ export class EducationHistoriesService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(dto: CreateEducationHistoryDto) {
-    const student = await this.prisma.student.findUnique({ where: { id: dto.studentId } });
+    const student = await this.prisma.student.findUnique({
+      where: { id: dto.studentId },
+    });
     if (!student) throw new NotFoundException('Student tidak ditemukan');
 
     const education = await this.prisma.educationHistory.create({
@@ -42,8 +44,11 @@ export class EducationHistoriesService {
   }
 
   async remove(id: string) {
-    const existing = await this.prisma.educationHistory.findUnique({ where: { id } });
-    if (!existing) throw new NotFoundException('Data riwayat pendidikan tidak ditemukan');
+    const existing = await this.prisma.educationHistory.findUnique({
+      where: { id },
+    });
+    if (!existing)
+      throw new NotFoundException('Data riwayat pendidikan tidak ditemukan');
 
     await this.prisma.educationHistory.delete({ where: { id } });
 

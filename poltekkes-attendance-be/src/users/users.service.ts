@@ -1,4 +1,8 @@
-import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { PrismaService } from '../prisma/prisma.service';
@@ -48,35 +52,58 @@ export class UsersService {
     };
   }
 
-  async findAll(query: PaginationQueryDto & { role?: Role; isActive?: boolean }) {
-  const { page = 1, limit = 10, search, sortBy = 'createdAt', sortOrder = 'desc', role, isActive } = query;
-  const skip = (page - 1) * limit;
+  async findAll(
+    query: PaginationQueryDto & { role?: Role; isActive?: boolean },
+  ) {
+    const {
+      page = 1,
+      limit = 10,
+      search,
+      sortBy = 'createdAt',
+      sortOrder = 'desc',
+      role,
+      isActive,
+    } = query;
+    const skip = (page - 1) * limit;
 
-  const where: Prisma.UserWhereInput = {};
-  if (search) where.email = { contains: search };
-  if (role) where.role = role;
-  if (isActive !== undefined) where.isActive = isActive;
+    const where: Prisma.UserWhereInput = {};
+    if (search) where.email = { contains: search };
+    if (role) where.role = role;
+    if (isActive !== undefined) where.isActive = isActive;
 
-  const [data, totalItems] = await this.prisma.$transaction([
-    this.prisma.user.findMany({
-      where,
-      skip,
-      take: Number(limit),
-      orderBy: { [sortBy]: sortOrder.toLowerCase() },
-      select: { id: true, email: true, role: true, isActive: true, createdAt: true },
-    }),
-    this.prisma.user.count({ where }),
-  ]);
+    const [data, totalItems] = await this.prisma.$transaction([
+      this.prisma.user.findMany({
+        where,
+        skip,
+        take: Number(limit),
+        orderBy: { [sortBy]: sortOrder.toLowerCase() },
+        select: {
+          id: true,
+          email: true,
+          role: true,
+          isActive: true,
+          createdAt: true,
+        },
+      }),
+      this.prisma.user.count({ where }),
+    ]);
 
-  const totalPages = Math.ceil(totalItems / limit);
-  return {
-    success: true,
-    data,
-    meta: { currentPage: Number(page), itemsPerPage: Number(limit), totalItems, totalPages, hasNextPage: page < totalPages, hasPrevPage: page > 1 },
-  };
-}
+    const totalPages = Math.ceil(totalItems / limit);
+    return {
+      success: true,
+      data,
+      meta: {
+        currentPage: Number(page),
+        itemsPerPage: Number(limit),
+        totalItems,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1,
+      },
+    };
+  }
 
-async findMe(id: string) {
+  async findMe(id: string) {
     if (!id) {
       throw new BadRequestException('ID user tidak boleh kosong');
     }

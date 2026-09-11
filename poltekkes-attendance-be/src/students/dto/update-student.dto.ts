@@ -3,7 +3,9 @@ import { CreateStudentDto } from './create-student.dto';
 import { IsEnum, IsOptional, IsString } from 'class-validator';
 import { RegistrationStatus } from '@prisma/client';
 
-export class UpdateStudentDto extends PartialType(OmitType(CreateStudentDto, ['email', 'password'] as const)) {
+export class UpdateStudentDto extends PartialType(
+  OmitType(CreateStudentDto, ['email', 'password'] as const),
+) {
   @IsOptional()
   @IsString()
   birthDate?: string;

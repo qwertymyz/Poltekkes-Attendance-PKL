@@ -20,7 +20,9 @@ export class AttendancesService {
     });
 
     if (!student) {
-      throw new NotFoundException('Data mahasiswa tidak ditemukan untuk user ini');
+      throw new NotFoundException(
+        'Data mahasiswa tidak ditemukan untuk user ini',
+      );
     }
 
     const event = await this.prisma.event.findUnique({
@@ -33,16 +35,22 @@ export class AttendancesService {
     }
 
     if (!event.isActive) {
-      throw new BadRequestException('Sesi presensi ini sudah ditutup oleh Dosen/Admin');
+      throw new BadRequestException(
+        'Sesi presensi ini sudah ditutup oleh Dosen/Admin',
+      );
     }
 
     // Validasi Waktu Kadaluarsa Presensi
     const now = new Date();
     const eventStartTime = new Date(event.date);
-    const eventEndTime = new Date(eventStartTime.getTime() + event.durationMin * 60 * 1000);
+    const eventEndTime = new Date(
+      eventStartTime.getTime() + event.durationMin * 60 * 1000,
+    );
 
     if (now > eventEndTime) {
-      throw new BadRequestException('Waktu presensi untuk sesi ini telah berakhir');
+      throw new BadRequestException(
+        'Waktu presensi untuk sesi ini telah berakhir',
+      );
     }
 
     // Cek Duplikasi Presensi
@@ -56,7 +64,9 @@ export class AttendancesService {
     });
 
     if (existingAttendance) {
-      throw new ConflictException('Anda sudah melakukan presensi pada sesi ini sebelumnya');
+      throw new ConflictException(
+        'Anda sudah melakukan presensi pada sesi ini sebelumnya',
+      );
     }
 
     // Simpan Data Presensi
@@ -79,8 +89,18 @@ export class AttendancesService {
   }
 
   // 2. Main FindAll dengan Pagination, Search, Filtering & Sorting (Global/Admin)
-  async findAll(query: PaginationQueryDto & { eventId?: string; studentId?: string }) {
-    const { page = 1, limit = 10, search, sortBy = 'scannedAt', sortOrder = 'desc', eventId, studentId } = query;
+  async findAll(
+    query: PaginationQueryDto & { eventId?: string; studentId?: string },
+  ) {
+    const {
+      page = 1,
+      limit = 10,
+      search,
+      sortBy = 'scannedAt',
+      sortOrder = 'desc',
+      eventId,
+      studentId,
+    } = query;
     const skip = (page - 1) * limit;
 
     const where: Prisma.AttendanceWhereInput = {};
@@ -104,7 +124,15 @@ export class AttendancesService {
         take: Number(limit),
         orderBy: { [sortBy]: sortOrder.toLowerCase() },
         include: {
-          student: { select: { id: true, fullName: true, nrm: true, nim: true, prodiSelected: true } },
+          student: {
+            select: {
+              id: true,
+              fullName: true,
+              nrm: true,
+              nim: true,
+              prodiSelected: true,
+            },
+          },
           event: { select: { id: true, title: true, date: true } },
         },
       }),
@@ -143,7 +171,9 @@ export class AttendancesService {
 
   // 4. Rekap Presensi Per Event untuk Dosen/Admin (Dengan Pagination)
   async getEventAttendances(eventId: string, query: PaginationQueryDto) {
-    const event = await this.prisma.event.findUnique({ where: { id: eventId } });
+    const event = await this.prisma.event.findUnique({
+      where: { id: eventId },
+    });
     if (!event) {
       throw new NotFoundException('Event tidak ditemukan');
     }
@@ -154,7 +184,9 @@ export class AttendancesService {
 
   // 5. Hapus Presensi (Admin Fixes)
   async remove(id: string) {
-    const attendance = await this.prisma.attendance.findUnique({ where: { id } });
+    const attendance = await this.prisma.attendance.findUnique({
+      where: { id },
+    });
 
     if (!attendance) {
       throw new NotFoundException('Data presensi tidak ditemukan');

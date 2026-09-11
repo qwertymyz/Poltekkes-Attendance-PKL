@@ -16,9 +16,23 @@ import { CloudinaryModule } from './cloudinary/cloudinary.module';
 import { EducationHistoriesModule } from './education-histories/education-histories.module';
 
 @Module({
-  imports: [ConfigModule.forRoot({
+  imports: [
+    ConfigModule.forRoot({
       isGlobal: true, // Membuat ConfigService dapat diakses global
-    }),PrismaModule, UsersModule, BcryptModule, AuthModule, StudentsModule, AdminsModule, CoursesModule, SchedulesModule, EventsModule, AttendancesModule, CloudinaryModule, EducationHistoriesModule],
+    }),
+    PrismaModule,
+    UsersModule,
+    BcryptModule,
+    AuthModule,
+    StudentsModule,
+    AdminsModule,
+    CoursesModule,
+    SchedulesModule,
+    EventsModule,
+    AttendancesModule,
+    CloudinaryModule,
+    EducationHistoriesModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

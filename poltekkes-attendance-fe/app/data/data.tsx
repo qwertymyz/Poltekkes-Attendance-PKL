@@ -7,7 +7,7 @@ export interface MahasiswaType {
   email: string; // 🌟 Digunakan untuk login
   prodi: string;
   password: string;
-  status: 'Diterima' | 'Belum Diterima'; 
+  status: 'REGISTERED' | 'SUBMITTED'; 
 }
 
 export const DUMMY_MAHASISWA: MahasiswaType[] = [
@@ -18,7 +18,7 @@ export const DUMMY_MAHASISWA: MahasiswaType[] = [
     email: "budi.setiawan@student.com",
     prodi: "D3 Keperawatan",
     password: "password123",
-    status: "Diterima"
+    status: "REGISTERED"
   },
   {
     id: 2,
@@ -27,7 +27,7 @@ export const DUMMY_MAHASISWA: MahasiswaType[] = [
     email: "abebeyeh@gmail.com", // 🌟 Email login Farizal
     prodi: "D3 Farmasi",
     password: "password123",
-    status: "Belum Diterima"
+    status: "SUBMITTED"
   }
 ];
 

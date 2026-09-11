@@ -18,7 +18,9 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({
       where: { email },
       include: {
-        student: { select: { fullName: true, nrm: true, nim: true } },
+        student: {
+          select: { fullName: true, nrm: true, nim: true, status: true },
+        },
         admin: { select: { fullName: true } },
       },
     });
@@ -31,7 +33,10 @@ export class AuthService {
       throw new UnauthorizedException('Akun telah dinonaktifkan');
     }
 
-    const isPasswordValid = await this.bcrypt.comparePassword(password, user.password);
+    const isPasswordValid = await this.bcrypt.comparePassword(
+      password,
+      user.password,
+    );
     if (!isPasswordValid) {
       throw new UnauthorizedException('Email atau password salah');
     }
@@ -43,7 +48,7 @@ export class AuthService {
 
     const token = await this.jwtService.signAsync(payload);
 
-    const { password: _, ...userWithoutPassword } = user;
+    const { password: _password, ...userWithoutPassword } = user;
 
     return {
       success: true,

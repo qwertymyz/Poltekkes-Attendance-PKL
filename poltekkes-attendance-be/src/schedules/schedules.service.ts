@@ -22,39 +22,56 @@ export class SchedulesService {
     return { success: true, message: 'Jadwal berhasil dibuat', data: schedule };
   }
 
-  async findAll(query: PaginationQueryDto & { day?: DayOfWeek; courseId?: string }) {
-  const { page = 1, limit = 10, search, sortBy = 'createdAt', sortOrder = 'desc', day, courseId } = query;
-  const skip = (page - 1) * limit;
+  async findAll(
+    query: PaginationQueryDto & { day?: DayOfWeek; courseId?: string },
+  ) {
+    const {
+      page = 1,
+      limit = 10,
+      search,
+      sortBy = 'createdAt',
+      sortOrder = 'desc',
+      day,
+      courseId,
+    } = query;
+    const skip = (page - 1) * limit;
 
-  const where: Prisma.ScheduleWhereInput = {};
-  if (search) {
-    where.OR = [
-      { lecturer: { contains: search } },
-      { room: { contains: search } },
-      { course: { name: { contains: search } } },
-    ];
+    const where: Prisma.ScheduleWhereInput = {};
+    if (search) {
+      where.OR = [
+        { lecturer: { contains: search } },
+        { room: { contains: search } },
+        { course: { name: { contains: search } } },
+      ];
+    }
+    if (day) where.day = day;
+    if (courseId) where.courseId = courseId;
+
+    const [data, totalItems] = await this.prisma.$transaction([
+      this.prisma.schedule.findMany({
+        where,
+        skip,
+        take: Number(limit),
+        orderBy: { [sortBy]: sortOrder.toLowerCase() },
+        include: { course: true },
+      }),
+      this.prisma.schedule.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(totalItems / limit);
+    return {
+      success: true,
+      data,
+      meta: {
+        currentPage: Number(page),
+        itemsPerPage: Number(limit),
+        totalItems,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1,
+      },
+    };
   }
-  if (day) where.day = day;
-  if (courseId) where.courseId = courseId;
-
-  const [data, totalItems] = await this.prisma.$transaction([
-    this.prisma.schedule.findMany({
-      where,
-      skip,
-      take: Number(limit),
-      orderBy: { [sortBy]: sortOrder.toLowerCase() },
-      include: { course: true },
-    }),
-    this.prisma.schedule.count({ where }),
-  ]);
-
-  const totalPages = Math.ceil(totalItems / limit);
-  return {
-    success: true,
-    data,
-    meta: { currentPage: Number(page), itemsPerPage: Number(limit), totalItems, totalPages, hasNextPage: page < totalPages, hasPrevPage: page > 1 },
-  };
-}
 
   async findMySchedule(userId: string) {
     if (!userId) {
@@ -116,7 +133,11 @@ export class SchedulesService {
       data: updateScheduleDto,
       include: { course: true },
     });
-    return { success: true, message: 'Jadwal berhasil di-update', data: updated };
+    return {
+      success: true,
+      message: 'Jadwal berhasil di-update',
+      data: updated,
+    };
   }
 
   async remove(id: string) {

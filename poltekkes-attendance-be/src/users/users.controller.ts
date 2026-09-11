@@ -1,4 +1,16 @@
-import { UseGuards, Controller, Get, Post, Body, Patch, Param, Delete, Query, Req, BadRequestException } from '@nestjs/common';
+import {
+  UseGuards,
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Query,
+  Req,
+  BadRequestException,
+} from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -9,7 +21,7 @@ import { Role } from '@prisma/client';
 @UseGuards(AuthGuard('jwt'))
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) { }
+  constructor(private readonly usersService: UsersService) {}
 
   @Post()
   create(@Body() createUserDto: CreateUserDto) {
@@ -26,13 +38,14 @@ export class UsersController {
     return this.usersService.findAll({ ...query, role, isActive: activeBool });
   }
 
-
   @Get('me')
   async getMyProfile(@Req() req) {
     // Ambil ID dengan fallback lengkap dari req.user
     const userId = req.user.id;
     if (!userId) {
-      throw new BadRequestException('User ID tidak ditemukan pada payload token');
+      throw new BadRequestException(
+        'User ID tidak ditemukan pada payload token',
+      );
     }
     return this.usersService.findMe(userId);
   }

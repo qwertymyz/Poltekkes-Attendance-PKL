@@ -1,8 +1,18 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Query,
+} from '@nestjs/common';
 import { EventsService } from './events.service';
 import { CreateEventDto } from './dto/create-event.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
-import { RoleGuard, Roles } from '../helper/roles-guard'; 
+import { RoleGuard, Roles } from '../helper/roles-guard';
 import { AuthGuard } from '@nestjs/passport';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 
@@ -24,7 +34,11 @@ export class EventsController {
     @Query('scheduleId') scheduleId?: string,
   ) {
     const activeBool = isActive !== undefined ? isActive === 'true' : undefined;
-    return this.eventsService.findAll({ ...query, isActive: activeBool, scheduleId });
+    return this.eventsService.findAll({
+      ...query,
+      isActive: activeBool,
+      scheduleId,
+    });
   }
 
   @Get(':id')

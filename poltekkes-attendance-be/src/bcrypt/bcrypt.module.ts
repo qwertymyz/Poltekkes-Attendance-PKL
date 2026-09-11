@@ -3,6 +3,6 @@ import { BcryptService } from './bcrypt.service';
 
 @Global()
 @Module({
-  providers: [BcryptService]
+  providers: [BcryptService],
 })
 export class BcryptModule {}

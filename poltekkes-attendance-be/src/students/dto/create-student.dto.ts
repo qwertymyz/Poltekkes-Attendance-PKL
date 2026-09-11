@@ -1,4 +1,12 @@
-import { IsEmail, IsNotEmpty, IsString, MinLength, IsOptional, IsEnum, IsDateString } from 'class-validator';
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsString,
+  MinLength,
+  IsOptional,
+  IsEnum,
+  IsDateString,
+} from 'class-validator';
 import { Gender, RegistrationStatus } from '@prisma/client';
 
 export class CreateStudentDto {
@@ -26,7 +34,10 @@ export class CreateStudentDto {
   @IsNotEmpty({ message: 'Tempat lahir wajib diisi' })
   birthPlace!: string;
 
-  @IsDateString({}, { message: 'Format birthDate harus ISO date string (misal: 2005-08-26)' })
+  @IsDateString(
+    {},
+    { message: 'Format birthDate harus ISO date string (misal: 2005-08-26)' },
+  )
   @IsNotEmpty({ message: 'Tanggal lahir wajib diisi' })
   birthDate!: string;
 

@@ -1,10 +1,23 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req, Query, UseInterceptors, UploadedFile } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Req,
+  Query,
+  UseInterceptors,
+  UploadedFile,
+} from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { AuthGuard } from '@nestjs/passport';
 import { StudentsService } from './students.service';
 import { CreateStudentDto } from './dto/create-student.dto';
 import { UpdateStudentDto } from './dto/update-student.dto';
-import { RoleGuard, Roles } from '../helper/roles-guard'; 
+import { RoleGuard, Roles } from '../helper/roles-guard';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 import { Gender, RegistrationStatus } from '@prisma/client';
 
@@ -28,7 +41,10 @@ export class StudentsController {
   @UseGuards(AuthGuard('jwt'), RoleGuard)
   @Roles('ADMIN', 'STUDENT')
   @UseInterceptors(FileInterceptor('file'))
-  uploadAvatar(@Param('id') id: string, @UploadedFile() file: Express.Multer.File) {
+  uploadAvatar(
+    @Param('id') id: string,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
     return this.studentsService.uploadAvatar(id, file);
   }
 

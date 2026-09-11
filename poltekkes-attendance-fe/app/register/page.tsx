@@ -42,12 +42,12 @@ export default function RegisterPoltekkes() {
         alert('Registrasi berhasil! Silakan masuk dengan akun pendaftaran Anda.');
         router.push('/');
         return;
+      } else {
+        alert(res.message || 'Registrasi gagal.');
       }
     } catch (err: any) {
-      console.warn('API registration warning:', err.message);
-      // Fallback message for user
-      alert(`Pendaftaran berhasil disubmit: ${err.message}`);
-      router.push('/');
+      console.error('API registration error:', err.message);
+      alert(`Pendaftaran gagal: ${err.message}`);
     } finally {
       setLoading(false);
     }
@@ -209,9 +209,10 @@ export default function RegisterPoltekkes() {
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full flex justify-center rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-md hover:bg-blue-700 transition"
+                  disabled={loading}
+                  className="w-full flex justify-center rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-md hover:bg-blue-700 transition disabled:opacity-50 cursor-pointer"
                 >
-                  Daftar Sekarang
+                  {loading ? 'Mendaftarkan...' : 'Daftar Sekarang'}
                 </button>
               </div>
 

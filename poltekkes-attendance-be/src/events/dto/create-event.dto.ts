@@ -1,4 +1,12 @@
-import { IsNotEmpty, IsString, IsOptional, IsUUID, IsInt, IsDateString, Min } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsString,
+  IsOptional,
+  IsUUID,
+  IsInt,
+  IsDateString,
+  Min,
+} from 'class-validator';
 
 export class CreateEventDto {
   @IsNotEmpty()

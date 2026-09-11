@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
@@ -18,40 +22,61 @@ export class CoursesService {
     }
 
     const course = await this.prisma.course.create({ data: createCourseDto });
-    return { success: true, message: 'Mata kuliah berhasil dibuat', data: course };
+    return {
+      success: true,
+      message: 'Mata kuliah berhasil dibuat',
+      data: course,
+    };
   }
 
-  async findAll(query: PaginationQueryDto & { prodi?: string; semester?: number }) {
-  const { page = 1, limit = 10, search, sortBy = 'createdAt', sortOrder = 'desc', prodi, semester } = query;
-  const skip = (page - 1) * limit;
+  async findAll(
+    query: PaginationQueryDto & { prodi?: string; semester?: number },
+  ) {
+    const {
+      page = 1,
+      limit = 10,
+      search,
+      sortBy = 'createdAt',
+      sortOrder = 'desc',
+      prodi,
+      semester,
+    } = query;
+    const skip = (page - 1) * limit;
 
-  const where: Prisma.CourseWhereInput = {};
-  if (search) {
-    where.OR = [
-      { name: { contains: search } },
-      { code: { contains: search } },
-    ];
+    const where: Prisma.CourseWhereInput = {};
+    if (search) {
+      where.OR = [
+        { name: { contains: search } },
+        { code: { contains: search } },
+      ];
+    }
+    if (prodi) where.prodi = prodi;
+    if (semester) where.semester = Number(semester);
+
+    const [data, totalItems] = await this.prisma.$transaction([
+      this.prisma.course.findMany({
+        where,
+        skip,
+        take: Number(limit),
+        orderBy: { [sortBy]: sortOrder.toLowerCase() },
+      }),
+      this.prisma.course.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(totalItems / limit);
+    return {
+      success: true,
+      data,
+      meta: {
+        currentPage: Number(page),
+        itemsPerPage: Number(limit),
+        totalItems,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1,
+      },
+    };
   }
-  if (prodi) where.prodi = prodi;
-  if (semester) where.semester = Number(semester);
-
-  const [data, totalItems] = await this.prisma.$transaction([
-    this.prisma.course.findMany({
-      where,
-      skip,
-      take: Number(limit),
-      orderBy: { [sortBy]: sortOrder.toLowerCase() },
-    }),
-    this.prisma.course.count({ where }),
-  ]);
-
-  const totalPages = Math.ceil(totalItems / limit);
-  return {
-    success: true,
-    data,
-    meta: { currentPage: Number(page), itemsPerPage: Number(limit), totalItems, totalPages, hasNextPage: page < totalPages, hasPrevPage: page > 1 },
-  };
-}
 
   // Dipanggil Frontend untuk Dropdown Form Pendaftaran Mahasiswa
   async getProdiList() {
@@ -74,7 +99,11 @@ export class CoursesService {
       where: { id },
       data: updateCourseDto,
     });
-    return { success: true, message: 'Mata kuliah berhasil di-update', data: updated };
+    return {
+      success: true,
+      message: 'Mata kuliah berhasil di-update',
+      data: updated,
+    };
   }
 
   async remove(id: string) {

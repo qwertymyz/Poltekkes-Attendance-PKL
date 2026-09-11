@@ -1,4 +1,15 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Req,
+  Query,
+} from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { AdminsService } from './admins.service';
 import { CreateAdminDto } from './dto/create-admin.dto';
@@ -17,7 +28,7 @@ export class AdminsController {
     return this.adminsService.create(createAdminDto);
   }
 
-  @Get()  
+  @Get()
   async findAll(@Query() query: PaginationQueryDto) {
     return this.adminsService.findAll(query);
   }

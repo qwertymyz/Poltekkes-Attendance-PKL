@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Param, Delete, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Delete,
+  UseGuards,
+} from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { EducationHistoriesService } from './education-histories.service';
 import { CreateEducationHistoryDto } from './dto/create-education-history.dto';
@@ -6,7 +14,9 @@ import { RoleGuard, Roles } from '../helper/roles-guard';
 
 @Controller('education-histories')
 export class EducationHistoriesController {
-  constructor(private readonly educationHistoriesService: EducationHistoriesService) {}
+  constructor(
+    private readonly educationHistoriesService: EducationHistoriesService,
+  ) {}
 
   @Post()
   @UseGuards(AuthGuard('jwt'), RoleGuard)

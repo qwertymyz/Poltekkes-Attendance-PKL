@@ -1,5 +1,11 @@
-import { IsEmail, IsNotEmpty, IsEnum, MinLength, IsOptional } from 'class-validator';
-import { Role } from '@prisma/client'
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsEnum,
+  MinLength,
+  IsOptional,
+} from 'class-validator';
+import { Role } from '@prisma/client';
 
 export class CreateUserDto {
   @IsEmail()

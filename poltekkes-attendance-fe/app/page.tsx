@@ -2,15 +2,13 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { DUMMY_MAHASISWA, DUMMY_PEGAWAI } from './data/data';
 import { api, removeAuthToken } from '../lib/api';
 
 export default function HalamanUtamaLogin() {
   const router = useRouter();
   const [role, setRole] = useState<'mahasiswa' | 'pegawai'>('mahasiswa');
-  const [inputIdentifier, setInputIdentifier] = useState(''); // Sekarang diisi Email untuk keduanya
+  const [inputIdentifier, setInputIdentifier] = useState(''); 
   const [password, setPassword] = useState('');
-
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -18,60 +16,56 @@ export default function HalamanUtamaLogin() {
     setLoading(true);
 
     try {
+      // 1. Hit API ke Database Asli
       const res = await api.auth.login(inputIdentifier, password);
+      
       if (res.success && res.data?.user) {
         const user = res.data.user;
+
+        // Validasi: Cegah akun Pegawai/Admin login di tab Mahasiswa, dan sebaliknya
+        if (role === 'mahasiswa' && user.role !== 'STUDENT') {
+          removeAuthToken();
+          alert('Akun ini bukan akun mahasiswa! Akun Anda terdaftar sebagai Pegawai/Admin. Silakan pilih tab Pegawai untuk masuk.');
+          return;
+        }
+
+        if (role === 'pegawai' && user.role !== 'ADMIN') {
+          removeAuthToken();
+          alert('Akun ini bukan akun pegawai! Akun Anda terdaftar sebagai Mahasiswa. Silakan pilih tab Mahasiswa untuk masuk.');
+          return;
+        }
+
         const userName = user.student?.fullName || user.admin?.fullName || user.email;
+
+        // 2. Simpan Sesi Login di Browser
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('user', JSON.stringify({ 
+            email: user.email, 
+            role: user.role, 
+            name: userName 
+          }));
+        }
+
         alert(`Login Sukses! Selamat datang ${userName}`);
 
-        if (user.role === 'ADMIN' || user.student?.status === 'REGISTERED' || user.student?.status === 'VERIFIED') {
+        // 3. PENGKONDISIAN PENGALIHAN RUTE BERDASARKAN STATUS
+        if (user.role === 'ADMIN') {
           router.push(`/dashboard?nama=${encodeURIComponent(userName)}`);
+        } else if (user.student?.status === 'REGISTERED') {
+          // Hanya mahasiswa yang statusnya sudah REGISTERED (Resmi Mahasiswa / Diterima)
+          router.push(`/dashboard-diterima?nama=${encodeURIComponent(userName)}`);
         } else {
+          // Mahasiswa yang belum resmi (SUBMITTED, VERIFIED, dll) diarahkan ke dashboard PMB/pendaftaran
           router.push(`/dashboard-pendaftaran?nama=${encodeURIComponent(userName)}&email=${encodeURIComponent(user.email)}`);
         }
         return;
+      } else {
+        alert(res.message || 'Email atau Password salah!');
       }
     } catch (err: any) {
-      console.warn('API auth failed, trying local fallback:', err.message);
+      alert(`Login gagal: ${err.message}`);
     } finally {
       setLoading(false);
-    }
-
-    // Fallback: Local dummy validation if backend is unavailable or using local mock credentials
-    if (role === 'mahasiswa') {
-      const mhsCocok = DUMMY_MAHASISWA.find(
-        (mhs) => mhs.email === inputIdentifier && mhs.password === password
-      );
-
-      if (mhsCocok) {
-        removeAuthToken();
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('user', JSON.stringify({ email: mhsCocok.email, role: 'STUDENT', name: mhsCocok.nama }));
-        }
-        alert(`Login Sukses! Selamat datang ${mhsCocok.nama}`);
-        if (mhsCocok.status === 'Diterima') {
-          router.push(`/dashboard?nama=${encodeURIComponent(mhsCocok.nama)}`);
-        } else {
-          router.push(`/dashboard-pendaftaran?nama=${encodeURIComponent(mhsCocok.nama)}&email=${encodeURIComponent(mhsCocok.email)}`);
-        }
-      } else {
-        alert('Email atau Password Mahasiswa salah!');
-      }
-    } else {
-      const pegawaiCocok = DUMMY_PEGAWAI.find(
-        (peg) => peg.email === inputIdentifier && peg.password === password
-      );
-
-      if (pegawaiCocok) {
-        removeAuthToken();
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('user', JSON.stringify({ email: pegawaiCocok.email, role: 'ADMIN', name: pegawaiCocok.nama }));
-        }
-        alert(`Login Sukses! Selamat datang ${pegawaiCocok.nama}`);
-        router.push(`/dashboard?nama=${encodeURIComponent(pegawaiCocok.nama)}`);
-      } else {
-        alert('Email atau Password Pegawai salah!');
-      }
     }
   };
 
@@ -82,8 +76,8 @@ export default function HalamanUtamaLogin() {
         {/* KOLOM KIRI: Banner Nuansa Kampus */}
         <div className="hidden lg:flex flex-col justify-between bg-gradient-to-br from-blue-800 to-blue-600 p-12 text-white">
           <div className="flex items-center gap-3" suppressHydrationWarning translate="no">
-            <div className="h-10 w-10 rounded-full bg-white flex items-center justify-center font-bold text-blue-700" suppressHydrationWarning>W</div>
-            <h1 className="text-sm font-bold tracking-wide" suppressHydrationWarning>Poltekkes Wira Husada Nusantara</h1>
+            <div className="h-10 w-10 rounded-full bg-white flex items-center justify-center font-bold text-blue-700">W</div>
+            <h1 className="text-sm font-bold tracking-wide">Poltekkes Wira Husada Nusantara</h1>
           </div>
           <div className="my-auto max-w-sm space-y-4">
             <h2 className="text-4xl font-extrabold leading-tight">Sistem Informasi Akademik</h2>
@@ -126,16 +120,14 @@ export default function HalamanUtamaLogin() {
             {/* FIELD INPUT FORM */}
             <form className="space-y-5" onSubmit={handleLogin}>
               <div>
-                {/* 🌟 UBAH DI SINI: Label diganti menjadi Alamat Email untuk kedua role */}
                 <label className="block text-sm font-semibold text-gray-700">
                   {role === 'mahasiswa' ? 'Alamat Email Mahasiswa / Calon Siswa' : 'Alamat Email Pegawai'}
                 </label>
                 <input
-                  type="email" // 🌟 UBAH DI SINI: Selalu bertipe email
+                  type="email"
                   required
                   value={inputIdentifier}
                   onChange={(e) => setInputIdentifier(e.target.value)}
-                  // 🌟 UBAH DI SINI: Placeholder disesuaikan
                   placeholder={role === 'mahasiswa' ? 'Masukkan email pendaftaran Anda' : 'Masukkan email resmi pegawai'}
                   className="mt-1 block w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:text-sm transition"
                 />
@@ -159,9 +151,10 @@ export default function HalamanUtamaLogin() {
 
               <button
                 type="submit"
-                className="w-full rounded-lg bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-md hover:bg-indigo-700 transition"
+                disabled={loading}
+                className="w-full rounded-lg bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-md hover:bg-indigo-700 transition disabled:opacity-50"
               >
-                Masuk
+                {loading ? 'Memproses Masuk...' : 'Masuk'}
               </button>
 
               {/* MENU LAINNYA */}

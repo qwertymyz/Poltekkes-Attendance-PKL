@@ -1,7 +1,7 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { v2 as cloudinary, UploadApiErrorResponse, UploadApiResponse } from 'cloudinary';
-import 'multer'
+import { v2 as cloudinary, UploadApiResponse } from 'cloudinary';
+import 'multer';
 
 @Injectable()
 export class CloudinaryService {
@@ -40,11 +40,13 @@ export class CloudinaryService {
       const filenameWithExtension = slices[slices.length - 1];
       const folderName = slices[slices.length - 2];
       const [filename] = filenameWithExtension.split('.');
-      
+
       const publicId = `${folderName}/${filename}`;
       return await cloudinary.uploader.destroy(publicId);
-    } catch (error) {
-      throw new InternalServerErrorException('Gagal menghapus file dari Cloudinary');
+    } catch (_error) {
+      throw new InternalServerErrorException(
+        'Gagal menghapus file dari Cloudinary',
+      );
     }
   }
 }

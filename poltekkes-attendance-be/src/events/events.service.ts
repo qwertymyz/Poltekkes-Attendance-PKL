@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateEventDto } from './dto/create-event.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
@@ -34,7 +38,10 @@ export class EventsService {
       });
 
       // 2. Generate Gambar QR Code sebagai Buffer dari event.id (Format JSON)
-      const qrPayload = JSON.stringify({ eventId: event.id, title: event.title });
+      const qrPayload = JSON.stringify({
+        eventId: event.id,
+        title: event.title,
+      });
       const qrBuffer = await QRCode.toBuffer(qrPayload, {
         type: 'png',
         width: 400,
@@ -42,7 +49,10 @@ export class EventsService {
       });
 
       // 3. Upload Buffer Gambar QR ke Cloudinary (folder: qr-events)
-      const uploadResult = await this.cloudinaryService.uploadFile(qrBuffer, 'qr-events');
+      const uploadResult = await this.cloudinaryService.uploadFile(
+        qrBuffer,
+        'qr-events',
+      );
 
       // 4. Update Event dengan simpan qrCodeUrl ke Database
       const updatedEvent = await this.prisma.event.update({
@@ -58,41 +68,58 @@ export class EventsService {
         message: 'Sesi Event dan QR Code berhasil dibuat',
         data: updatedEvent,
       };
-    } catch (error) {
+    } catch (_error) {
       throw new InternalServerErrorException('Gagal membuat Event');
     }
   }
 
-  async findAll(query: PaginationQueryDto & { isActive?: boolean; scheduleId?: string }) {
-  const { page = 1, limit = 10, search, sortBy = 'createdAt', sortOrder = 'desc', isActive, scheduleId } = query;
-  const skip = (page - 1) * limit;
+  async findAll(
+    query: PaginationQueryDto & { isActive?: boolean; scheduleId?: string },
+  ) {
+    const {
+      page = 1,
+      limit = 10,
+      search,
+      sortBy = 'createdAt',
+      sortOrder = 'desc',
+      isActive,
+      scheduleId,
+    } = query;
+    const skip = (page - 1) * limit;
 
-  const where: Prisma.EventWhereInput = {};
-  if (search) where.title = { contains: search };
-  if (isActive !== undefined) where.isActive = isActive;
-  if (scheduleId) where.scheduleId = scheduleId;
+    const where: Prisma.EventWhereInput = {};
+    if (search) where.title = { contains: search };
+    if (isActive !== undefined) where.isActive = isActive;
+    if (scheduleId) where.scheduleId = scheduleId;
 
-  const [data, totalItems] = await this.prisma.$transaction([
-    this.prisma.event.findMany({
-      where,
-      skip,
-      take: Number(limit),
-      orderBy: { [sortBy]: sortOrder.toLowerCase() },
-      include: {
-        schedule: { include: { course: true } },
-        _count: { select: { attendances: true } },
+    const [data, totalItems] = await this.prisma.$transaction([
+      this.prisma.event.findMany({
+        where,
+        skip,
+        take: Number(limit),
+        orderBy: { [sortBy]: sortOrder.toLowerCase() },
+        include: {
+          schedule: { include: { course: true } },
+          _count: { select: { attendances: true } },
+        },
+      }),
+      this.prisma.event.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(totalItems / limit);
+    return {
+      success: true,
+      data,
+      meta: {
+        currentPage: Number(page),
+        itemsPerPage: Number(limit),
+        totalItems,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1,
       },
-    }),
-    this.prisma.event.count({ where }),
-  ]);
-
-  const totalPages = Math.ceil(totalItems / limit);
-  return {
-    success: true,
-    data,
-    meta: { currentPage: Number(page), itemsPerPage: Number(limit), totalItems, totalPages, hasNextPage: page < totalPages, hasPrevPage: page > 1 },
-  };
-}
+    };
+  }
 
   async findOne(id: string) {
     const event = await this.prisma.event.findUnique({
@@ -121,7 +148,11 @@ export class EventsService {
         date: updateEventDto.date ? new Date(updateEventDto.date) : undefined,
       },
     });
-    return { success: true, message: 'Event berhasil diperbarui', data: updated };
+    return {
+      success: true,
+      message: 'Event berhasil diperbarui',
+      data: updated,
+    };
   }
 
   async toggleStatus(id: string, isActive: boolean) {
