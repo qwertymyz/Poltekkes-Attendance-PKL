@@ -15,12 +15,17 @@ export default function HalamanUtamaLogin() {
     e.preventDefault();
     setLoading(true);
 
-    try {
+       try {
       // 1. Hit API ke Database Asli
       const res = await api.auth.login(inputIdentifier, password);
       
-      if (res.success && res.data?.user) {
-        const user = res.data.user;
+      // Ambil objek payload data secara presisi dari wrapper response
+      const targetPayload = res?.data;
+
+      // KOREKSI KONDISI: Pastikan targetPayload dan targetPayload.user dievaluasi dengan benar
+      if (targetPayload && targetPayload.user) {
+        const user = targetPayload.user;
+        const token = targetPayload.token; // String token JWT terambil aman di sini
 
         // Validasi: Cegah akun Pegawai/Admin login di tab Mahasiswa, dan sebaliknya
         if (role === 'mahasiswa' && user.role !== 'STUDENT') {
@@ -37,30 +42,35 @@ export default function HalamanUtamaLogin() {
 
         const userName = user.student?.fullName || user.admin?.fullName || user.email;
 
-        // 2. Simpan Sesi Login di Browser
+        // 2. Simpan Sesi Login di Browser (LocalStorage & Cookies)
         if (typeof window !== 'undefined') {
           localStorage.setItem('user', JSON.stringify({ 
             email: user.email, 
             role: user.role, 
             name: userName 
           }));
+
+          // MENYIMPAN COOKIE: Dijalankan tanpa kata kunci '; Secure' agar terbaca mulus di http://localhost:3001
+          if (token) {
+            document.cookie = `session_token=${token}; path=/; max-age=86400; SameSite=Lax`;
+            document.cookie = `user_role=${user.role}; path=/; max-age=86400; SameSite=Lax`;
+          }
         }
 
         alert(`Login Sukses! Selamat datang ${userName}`);
+
 
         // 3. PENGKONDISIAN PENGALIHAN RUTE BERDASARKAN STATUS
         if (user.role === 'ADMIN') {
           router.push(`/dashboard?nama=${encodeURIComponent(userName)}`);
         } else if (user.student?.status === 'REGISTERED') {
-          // Hanya mahasiswa yang statusnya sudah REGISTERED (Resmi Mahasiswa / Diterima)
           router.push(`/dashboard-diterima?nama=${encodeURIComponent(userName)}`);
         } else {
-          // Mahasiswa yang belum resmi (SUBMITTED, VERIFIED, dll) diarahkan ke dashboard PMB/pendaftaran
           router.push(`/dashboard-pendaftaran?nama=${encodeURIComponent(userName)}&email=${encodeURIComponent(user.email)}`);
         }
         return;
       } else {
-        alert(res.message || 'Email atau Password salah!');
+        alert(res?.message || 'Email atau Password salah!');
       }
     } catch (err: any) {
       alert(`Login gagal: ${err.message}`);

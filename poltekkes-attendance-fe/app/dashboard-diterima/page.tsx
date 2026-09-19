@@ -1,197 +1,276 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, Suspense, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { api, removeAuthToken } from '@/lib/api'; 
-import { Course, EventItem } from '@/type'; 
+import { api, removeAuthToken } from '@/lib/api';
+import { Course, EventItem, Schedule, AttendanceRecord, Student } from '@/type';
 
-// Import Sub-Komponen Tampilan asli dari folder dashboard admin tetangga
-import CourseTabContent from '../dashboard/CourseTabContent';
-import EventTabContent from '../dashboard/EventTabContent';
+import StudentSidebar, { StudentTabType } from './components/StudentSidebar';
+import StudentHeader from './components/StudentHeader';
+import StudentOverviewTab from './components/StudentOverviewTab';
+import StudentScheduleTab from './components/StudentScheduleTab';
+import StudentAttendanceTab from './components/StudentAttendanceTab';
+import StudentCoursesTab from './components/StudentCoursesTab';
+import StudentProfileTab from './components/StudentProfileTab';
 
 function DashboardDiterimaContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  
-  const namaUser = searchParams.get('nama') || 'User';
-  const inisialNama = namaUser.split(' ').map((n: string) => n).join('').substring(0, 2).toUpperCase();
 
-  // Tab State - Mahasiswa otomatis langsung difokuskan ke menu presensi
-  const [activeTab, setActiveTab] = useState<'overview' | 'courses' | 'events'>('events');
+  // URL Params or local fallback
+  const paramNama = searchParams.get('nama') || '';
+
+  // Tab State
+  const [activeTab, setActiveTab] = useState<StudentTabType>('overview');
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState<boolean>(false);
 
   // Data States
+  const [student, setStudent] = useState<Student | null>(null);
+  const [studentName, setStudentName] = useState<string>(paramNama || 'Mahasiswa');
+  const [schedules, setSchedules] = useState<Schedule[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [events, setEvents] = useState<EventItem[]>([]);
+  const [attendances, setAttendances] = useState<AttendanceRecord[]>([]);
 
-  // Fetch Data Functions
-  const fetchCourses = async () => {
+  // Loading States
+  const [loadingSchedule, setLoadingSchedule] = useState<boolean>(false);
+  const [loadingAttendance, setLoadingAttendance] = useState<boolean>(false);
+
+  // 1. Fetch Student Profile
+  const fetchStudentProfile = useCallback(async () => {
+    try {
+      const res = await api.students.getMe();
+      if (res.success && res.data) {
+        setStudent(res.data);
+        if (res.data.fullName) setStudentName(res.data.fullName);
+      }
+    } catch {
+      // Fallback from localStorage
+      if (typeof window !== 'undefined') {
+        const stored = localStorage.getItem('user');
+        if (stored) {
+          try {
+            const parsed = JSON.parse(stored);
+            if (parsed.student) {
+              setStudent(parsed.student);
+              setStudentName(parsed.student.fullName || paramNama || 'Mahasiswa');
+            } else if (parsed.name) {
+              setStudentName(parsed.name);
+            }
+          } catch {}
+        }
+      }
+    }
+  }, [paramNama]);
+
+  // 2. Fetch Schedules
+  const fetchSchedules = useCallback(async () => {
+    setLoadingSchedule(true);
+    try {
+      const res = await api.schedules.getAll();
+      if (res.success && res.data) {
+        setSchedules(res.data);
+      }
+    } catch {
+      // Fallback sample data if backend endpoint empty
+      setSchedules([
+        {
+          id: 'sch-1',
+          courseId: 'c-1',
+          course: { id: 'c-1', code: 'KPR101', name: 'Keperawatan Medikal Bedah I', sks: 3, prodi: 'D3 Keperawatan', semester: 1 },
+          day: 'MONDAY',
+          startTime: '08:00',
+          endTime: '10:30',
+          room: 'Lab Keperawatan A',
+          lecturer: 'Ns. Siti Rahmawati, M.Kep.',
+        },
+        {
+          id: 'sch-2',
+          courseId: 'c-2',
+          course: { id: 'c-2', code: 'FRM102', name: 'Farmakologi Dasar & Terapi', sks: 2, prodi: 'D3 Keperawatan', semester: 1 },
+          day: 'TUESDAY',
+          startTime: '10:00',
+          endTime: '11:40',
+          room: 'Ruang Teori 204',
+          lecturer: 'Apt. Budi Santoso, M.Farm.',
+        },
+        {
+          id: 'sch-3',
+          courseId: 'c-3',
+          course: { id: 'c-3', code: 'KPR103', name: 'Anatomi dan Fisiologi Manusia', sks: 3, prodi: 'D3 Keperawatan', semester: 1 },
+          day: 'WEDNESDAY',
+          startTime: '08:00',
+          endTime: '10:30',
+          room: 'Ruang Kuliah Besar 1',
+          lecturer: 'dr. Haryono, Sp.PD.',
+        },
+        {
+          id: 'sch-4',
+          courseId: 'c-4',
+          course: { id: 'c-4', code: 'KPR104', name: 'Etika Keperawatan & Hukum Kesehatan', sks: 2, prodi: 'D3 Keperawatan', semester: 1 },
+          day: 'THURSDAY',
+          startTime: '13:00',
+          endTime: '14:40',
+          room: 'Ruang Teori 102',
+          lecturer: 'Ns. Dewi Anggraini, S.Kep.',
+        },
+        {
+          id: 'sch-5',
+          courseId: 'c-5',
+          course: { id: 'c-5', code: 'KPR105', name: 'Praktikum Keterampilan Dasar', sks: 3, prodi: 'D3 Keperawatan', semester: 1 },
+          day: 'FRIDAY',
+          startTime: '08:00',
+          endTime: '11:00',
+          room: 'Lab Keperawatan Terpadu',
+          lecturer: 'Ns. Hendra Wijaya, M.Kep.',
+        },
+      ]);
+    } finally {
+      setLoadingSchedule(false);
+    }
+  }, []);
+
+  // 3. Fetch Events & My Attendances
+  const fetchAttendanceData = useCallback(async () => {
+    setLoadingAttendance(true);
+    try {
+      const [eventsRes, attRes] = await Promise.all([
+        api.events.getAll().catch(() => ({ success: false, data: [] })),
+        api.attendances.getMe().catch(() => ({ success: false, data: [] })),
+      ]);
+
+      if (eventsRes.success && eventsRes.data) {
+        setEvents(eventsRes.data);
+      } else {
+        setEvents([
+          {
+            id: 'ev-sample-1',
+            title: 'Sesi Pertemuan 1 - Keperawatan Medikal Bedah',
+            date: new Date().toISOString(),
+            durationMin: 60,
+            isActive: true,
+          },
+        ]);
+      }
+
+      if (attRes.success && attRes.data) {
+        setAttendances(attRes.data);
+      }
+    } finally {
+      setLoadingAttendance(false);
+    }
+  }, []);
+
+  // 4. Fetch Courses
+  const fetchCourses = useCallback(async () => {
     try {
       const res = await api.courses.getAll();
-      if (res.success && res.data) setCourses(res.data);
+      if (res.success && res.data) {
+        setCourses(res.data);
+      }
     } catch {
       setCourses([
-        { id: '1', code: 'KPR101', name: 'Keperawatan Dasar I', sks: 3, prodi: 'D3 Keperawatan', semester: 1 },
-        { id: '2', code: 'FRM102', name: 'Farmakologi Dasar', sks: 2, prodi: 'D3 Farmasi', semester: 1 },
+        { id: '1', code: 'KPR101', name: 'Keperawatan Medikal Bedah I', sks: 3, prodi: 'D3 Keperawatan', semester: 1 },
+        { id: '2', code: 'FRM102', name: 'Farmakologi Dasar & Terapi', sks: 2, prodi: 'D3 Keperawatan', semester: 1 },
+        { id: '3', code: 'KPR103', name: 'Anatomi dan Fisiologi Manusia', sks: 3, prodi: 'D3 Keperawatan', semester: 1 },
+        { id: '4', code: 'KPR104', name: 'Etika Keperawatan & Hukum Kesehatan', sks: 2, prodi: 'D3 Keperawatan', semester: 1 },
+        { id: '5', code: 'KPR105', name: 'Praktikum Keterampilan Dasar', sks: 3, prodi: 'D3 Keperawatan', semester: 1 },
+        { id: '6', code: 'GEN101', name: 'Pancasila & Kewarganegaraan', sks: 2, prodi: 'D3 Keperawatan', semester: 1 },
+        { id: '7', code: 'GEN102', name: 'Bahasa Indonesia Akademik', sks: 2, prodi: 'D3 Keperawatan', semester: 1 },
       ]);
     }
-  };
+  }, []);
 
-  const fetchEvents = async () => {
-    try {
-      const res = await api.events.getAll();
-      if (res.success && res.data) setEvents(res.data);
-    } catch {
-      setEvents([
-        { 
-          id: '1', 
-          title: 'Pertemuan 1 - Praktikum Keperawatan', 
-          date: '2026-08-28T08:00:00.000Z', 
-          durationMin: 45, 
-          scheduleId: 'a2fe75f7-a277-437a-9c34-c33bada7b784',
-          isActive: true
-        }
-      ]);
-    }
-  };
-
+  // Initial load
   useEffect(() => {
-    if (activeTab === 'courses') fetchCourses();
-    if (activeTab === 'events') fetchEvents();
-  }, [activeTab]);
+    fetchStudentProfile();
+    fetchSchedules();
+    fetchAttendanceData();
+    fetchCourses();
+  }, [fetchStudentProfile, fetchSchedules, fetchAttendanceData, fetchCourses]);
 
+  // Handle Logout
   const handleLogout = () => {
     removeAuthToken();
     router.push('/');
   };
 
-  // Handler penolak aksi manipulasi data untuk mahasiswa
-  const handleProtectedAction = (pesan: string) => {
-    alert(`Akses Ditolak: ${pesan}`);
-  };
+  // Active events count for header badge
+  const activeEventsCount = events.filter((e) => e.isActive).length;
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900 font-sans pb-10">
-      
-      {/* NAVBAR: Dibuat kembar dengan navbar admin */}
-      <nav className="flex items-center justify-between bg-white px-6 py-4 shadow-sm border-b">
-        <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded bg-blue-700 flex items-center justify-center font-bold text-white text-base">W</div>
-          <div>
-            <span className="font-extrabold text-gray-800 text-sm block">POLTEKKES WIRA HUSADA</span>
-            <span className="text-[10px] text-gray-400 font-medium">Sistem Informasi Akademik & Presensi</span>
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-gray-600 uppercase">{namaUser}</span>
-            <span className="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-green-100 text-green-700 border border-green-300">
-              STUDENT (DITERIMA)
-            </span>
-          </div>
-          <div className="h-8 w-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shadow">
-            {inisialNama}
-          </div>
-          <button
-            onClick={handleLogout}
-            className="ml-2 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-100 transition"
-          >
-            Keluar
-          </button>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans flex flex-col lg:flex-row">
+      {/* 1. DIGITS Student Sidebar */}
+      <StudentSidebar
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        studentName={studentName}
+        nimOrNrm={student?.nim || student?.nrm || ''}
+        prodi={student?.prodiSelected || ''}
+        isMobileOpen={isMobileSidebarOpen}
+        setIsMobileOpen={setIsMobileSidebarOpen}
+        onLogout={handleLogout}
+      />
 
-      {/* BANNER NOTIFIKASI MAHASISWA */}
-      <div className="bg-blue-50 border-b border-blue-200 px-6 py-2.5 text-xs text-blue-800 flex items-center justify-between">
-        <span>🎉 <strong>Mode Mahasiswa:</strong> Akun Anda telah aktif sebagai Mahasiswa Resmi. Silakan gunakan menu navigasi untuk mengelola presensi kehadiran kelas.</span>
-      </div>
+      {/* 2. Main Layout Area */}
+      <div className="flex-1 flex flex-col min-w-0 min-h-screen">
+        {/* Sticky Header */}
+        <StudentHeader
+          activeTab={activeTab}
+          studentName={studentName}
+          nimOrNrm={student?.nim || student?.nrm || ''}
+          onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
+          onQuickScanClick={() => setActiveTab('attendance')}
+          activeEventsCount={activeEventsCount}
+        />
 
-      {/* NAVIGATION TABS: Tata letak & style tombol identik dengan milik admin */}
-      <div className="bg-white border-b border-gray-200 px-6 py-2">
-        <div className="max-w-6xl mx-auto flex gap-2 overflow-x-auto">
-          {[
-            { id: 'overview', label: '📊 Ringkasan' },
-            { id: 'courses', label: '📚 Kurikulum Matkul' },
-            { id: 'events', label: '📋 Presensi & Event' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`px-4 py-2 text-xs font-bold rounded-lg transition whitespace-nowrap ${
-                activeTab === tab.id
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </div>
+        {/* Dynamic Tab Body */}
+        <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
+          {activeTab === 'overview' && (
+            <StudentOverviewTab
+              student={student}
+              studentName={studentName}
+              schedules={schedules}
+              courses={courses}
+              events={events}
+              attendances={attendances}
+              onNavigateTab={(tab) => setActiveTab(tab)}
+              onOpenScanner={() => setActiveTab('attendance')}
+            />
+          )}
 
-      {/* MAIN CONTAINER */}
-      <div className="max-w-6xl mx-auto p-4 md:p-6 space-y-6">
+          {activeTab === 'schedule' && (
+            <StudentScheduleTab
+              schedules={schedules}
+              loading={loadingSchedule}
+              onRefresh={fetchSchedules}
+            />
+          )}
 
-        {/* TAB 1: OVERVIEW COMPONENT */}
-        {activeTab === 'overview' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-blue-600 text-white p-5 rounded-xl shadow-sm">
-                <p className="text-xs uppercase font-bold opacity-80">Status Keaktifan Anda</p>
-                <h3 className="text-3xl font-extrabold mt-2">Aktif</h3>
-                <p className="text-xs mt-3 opacity-70">Tahun Ajaran 2026/2027</p>
-              </div>
-              <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
-                <p className="text-xs uppercase font-bold text-gray-400">Total Mata Kuliah Anda</p>
-                <h3 className="text-3xl font-extrabold mt-2 text-gray-800">{courses.length || 14}</h3>
-                <p className="text-xs mt-3 text-blue-600 font-medium">3 Program Studi Available</p>
-              </div>
-              <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
-                <p className="text-xs uppercase font-bold text-gray-400">Sistem Presensi</p>
-                <h3 className="text-3xl font-extrabold mt-2 text-green-600">Scanner</h3>
-                <p className="text-xs mt-3 text-green-600 font-medium">Kamera Presensi Ready</p>
-              </div>
-            </div>
+          {activeTab === 'attendance' && (
+            <StudentAttendanceTab
+              events={events}
+              attendances={attendances}
+              loading={loadingAttendance}
+              onRefresh={fetchAttendanceData}
+            />
+          )}
 
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-4">
-              <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Akses Menu Cepat</h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <button onClick={() => setActiveTab('courses')} className="p-4 hover:bg-blue-50 rounded-xl transition border border-gray-100 flex flex-col items-center text-center">
-                  <span className="text-3xl mb-2">📚</span>
-                  <span className="text-xs font-bold text-gray-800">Kurikulum Matkul</span>
-                </button>
-                <button onClick={() => setActiveTab('events')} className="p-4 hover:bg-blue-50 rounded-xl transition border border-gray-100 flex flex-col items-center text-center">
-                  <span className="text-3xl mb-2">📋</span>
-                  <span className="text-xs font-bold text-gray-800">Presensi & QR</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+          {activeTab === 'courses' && (
+            <StudentCoursesTab
+              courses={courses}
+              studentProdi={student?.prodiSelected || ''}
+            />
+          )}
 
-        {/* TAB 2: COURSES */}
-        {activeTab === 'courses' && (
-          <CourseTabContent
-            courses={courses}
-            onAddClick={() => handleProtectedAction('Akun Mahasiswa tidak diizinkan menambahkan kurikulum baru.')}
-            onEditClick={() => handleProtectedAction('Akun Mahasiswa tidak diizinkan mengubah kurikulum.')}
-            onDeleteClick={() => handleProtectedAction('Akun Mahasiswa tidak diizinkan menghapus kurikulum.')}
-          />
-        )}
-
-        {/* TAB 3: EVENTS & PRESENSI */}
-        {activeTab === 'events' && (
-          <EventTabContent
-            events={events}
-            onAddClick={() => handleProtectedAction('Hanya Admin yang dapat menjadwalkan kelas baru.')}
-            onEditClick={() => handleProtectedAction('Hanya Admin yang dapat merubah sesi kelas.')}
-            onDeleteClick={() => handleProtectedAction('Hanya Admin yang dapat menghapus agenda kelas.')}
-            onQrClick={(ev: EventItem) => {
-              // Sisi Mahasiswa: Simulasi scan presensi menggunakan modul kamera internal hp
-              alert(`[ABSENSI SMARTPHONE]\n\nMembuka akses modul kamera depan...\nPemindaian Sukses! Kehadiran Anda berhasil tercatat pada sesi:\n\n"${ev.title}"`);
-            }}
-          />
-        )}
-
+          {activeTab === 'profile' && (
+            <StudentProfileTab
+              student={student}
+              studentName={studentName}
+              onLogout={handleLogout}
+            />
+          )}
+        </main>
       </div>
     </div>
   );
@@ -199,7 +278,18 @@ function DashboardDiterimaContent() {
 
 export default function DashboardDiterimaPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center">Memuat dashboard mahasiswa...</div>}>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-slate-900 flex items-center justify-center p-6 text-center">
+          <div className="space-y-4">
+            <div className="h-12 w-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+            <p className="text-white font-bold text-sm tracking-wide">
+              Memuat Portal Akademik DIGITS...
+            </p>
+          </div>
+        </div>
+      }
+    >
       <DashboardDiterimaContent />
     </Suspense>
   );

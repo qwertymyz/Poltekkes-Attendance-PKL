@@ -74,6 +74,8 @@ export interface EventItem {
   durationMin: number;
   isActive: boolean;
   qrCodeUrl?: string;
+  qrUrl?: string;
+  qr?: string;
   scheduleId?: string;
   schedule?: Schedule;
   createdAt?: string;
