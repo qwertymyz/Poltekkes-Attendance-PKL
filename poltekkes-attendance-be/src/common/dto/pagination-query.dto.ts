@@ -20,7 +20,7 @@ export class PaginationQueryDto {
 
   @IsOptional()
   @IsString()
-  sortBy?: string = 'createdAt';
+  sortBy?: string;
 
   @IsOptional()
   @IsIn(['asc', 'desc', 'ASC', 'DESC'])

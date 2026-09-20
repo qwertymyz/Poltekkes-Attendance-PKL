@@ -73,9 +73,41 @@ export class EventsService {
     }
   }
 
+  // Helper untuk menonaktifkan event yang durasinya sudah habis secara otomatis
+  private async autoDeactivateExpiredEvents() {
+    try {
+      const now = new Date();
+      const activeEvents = await this.prisma.event.findMany({
+        where: { isActive: true },
+        select: { id: true, date: true, durationMin: true },
+      });
+
+      const expiredIds = activeEvents
+        .filter((ev) => {
+          const eventStartTime = new Date(ev.date).getTime();
+          const eventEndTime =
+            eventStartTime + (ev.durationMin || 30) * 60 * 1000;
+          return now.getTime() > eventEndTime;
+        })
+        .map((ev) => ev.id);
+
+      if (expiredIds.length > 0) {
+        await this.prisma.event.updateMany({
+          where: { id: { in: expiredIds } },
+          data: { isActive: false },
+        });
+      }
+    } catch (err) {
+      console.warn('Gagal menonaktifkan event kedaluwarsa:', err);
+    }
+  }
+
   async findAll(
     query: PaginationQueryDto & { isActive?: boolean; scheduleId?: string },
   ) {
+    // Sinkronisasi otomatis: Nonaktifkan sesi yang waktu durasinya telah habis
+    await this.autoDeactivateExpiredEvents();
+
     const {
       page = 1,
       limit = 10,
@@ -122,6 +154,8 @@ export class EventsService {
   }
 
   async findOne(id: string) {
+    await this.autoDeactivateExpiredEvents();
+
     const event = await this.prisma.event.findUnique({
       where: { id },
       include: {

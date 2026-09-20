@@ -136,7 +136,10 @@ function DashboardDiterimaContent() {
     try {
       const [eventsRes, attRes] = await Promise.all([
         api.events.getAll().catch(() => ({ success: false, data: [] })),
-        api.attendances.getMe().catch(() => ({ success: false, data: [] })),
+        api.attendances.getMe({ sortBy: 'scannedAt', sortOrder: 'desc' }).catch((err) => {
+          console.error('Gagal mengambil data riwayat presensi:', err);
+          return { success: false, data: [] };
+        }),
       ]);
 
       if (eventsRes.success && eventsRes.data) {
@@ -195,8 +198,15 @@ function DashboardDiterimaContent() {
     router.push('/');
   };
 
+  // Helper validasi event aktif dan belum kedaluwarsa
+  const isEventActive = (e: EventItem) => {
+    if (!e.isActive) return false;
+    const endTime = new Date(e.date).getTime() + (e.durationMin || 30) * 60 * 1000;
+    return Date.now() <= endTime;
+  };
+
   // Active events count for header badge
-  const activeEventsCount = events.filter((e) => e.isActive).length;
+  const activeEventsCount = events.filter(isEventActive).length;
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans flex flex-col lg:flex-row">

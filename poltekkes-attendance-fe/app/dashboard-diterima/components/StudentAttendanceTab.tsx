@@ -24,14 +24,48 @@ export default function StudentAttendanceTab({
   const [manualCode, setManualCode] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [scanMessage, setScanMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [notification, setNotification] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [showInactiveList, setShowInactiveList] = useState<boolean>(true);
+  const [currentTime, setCurrentTime] = useState<number>(Date.now());
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const scanIntervalRef = useRef<any>(null);
 
-  // Active sessions
-  const activeEvents = events.filter((e) => e.isActive);
+  // Update current time every 10 seconds to auto-transition expired sessions
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(Date.now());
+    }, 10000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Helper cek apakah sesi masih dalam durasi waktu aktif
+  const isEventActive = (ev: EventItem) => {
+    if (!ev.isActive) return false;
+    const startTime = new Date(ev.date).getTime();
+    const endTime = startTime + (ev.durationMin || 30) * 60 * 1000;
+    return currentTime <= endTime;
+  };
+
+  const getRemainingTimeText = (ev: EventItem) => {
+    const startTime = new Date(ev.date).getTime();
+    const endTime = startTime + (ev.durationMin || 30) * 60 * 1000;
+    const diffMs = endTime - currentTime;
+    if (diffMs <= 0) return 'Waktu Habis';
+    const diffMin = Math.ceil(diffMs / 60000);
+    if (diffMin >= 60) {
+      const hours = Math.floor(diffMin / 60);
+      const mins = diffMin % 60;
+      return `${hours} jam ${mins > 0 ? `${mins} mnt` : ''} tersisa`;
+    }
+    return `${diffMin} menit tersisa`;
+  };
+
+  // Pisahkan sesi aktif dan sesi tidak aktif / berakhir
+  const activeEvents = events.filter(isEventActive);
+  const inactiveEvents = events.filter((e) => !isEventActive(e));
 
   // Stop camera helper
   const stopCamera = () => {
@@ -152,13 +186,19 @@ export default function StudentAttendanceTab({
   const submitAttendance = async (eventId: string) => {
     setIsSubmitting(true);
     setScanMessage(null);
+    setNotification(null);
 
     try {
       const res = await api.attendances.scan(eventId);
       if (res.success) {
+        const successMsg = res.message || 'Presensi kehadiran Anda berhasil dicatat!';
         setScanMessage({
           type: 'success',
-          text: res.message || 'Presensi kehadiran Anda berhasil dicatat!',
+          text: successMsg,
+        });
+        setNotification({
+          type: 'success',
+          text: successMsg,
         });
         onRefresh();
         // Auto close after 3 seconds
@@ -166,15 +206,25 @@ export default function StudentAttendanceTab({
           handleCloseScanner();
         }, 3000);
       } else {
+        const errMsg = (res as any).message || 'Gagal melakukan presensi.';
         setScanMessage({
           type: 'error',
-          text: (res as any).message || 'Gagal melakukan presensi.',
+          text: errMsg,
+        });
+        setNotification({
+          type: 'error',
+          text: errMsg,
         });
       }
     } catch (err: any) {
+      const errMsg = err.message || 'Terjadi kesalahan saat memproses presensi.';
       setScanMessage({
         type: 'error',
-        text: err.message || 'Terjadi kesalahan saat memproses presensi.',
+        text: errMsg,
+      });
+      setNotification({
+        type: 'error',
+        text: errMsg,
       });
     } finally {
       setIsSubmitting(false);
@@ -189,6 +239,28 @@ export default function StudentAttendanceTab({
 
   return (
     <div className="space-y-6">
+      {/* Feedback Notification Banner */}
+      {notification && (
+        <div
+          className={`p-4 rounded-2xl border flex items-center justify-between gap-3 text-xs font-bold transition shadow-xs ${
+            notification.type === 'success'
+              ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+              : 'bg-rose-50 border-rose-300 text-rose-800'
+          }`}
+        >
+          <div className="flex items-center gap-2.5">
+            <span className="text-lg">{notification.type === 'success' ? '🎉' : '⚠️'}</span>
+            <span>{notification.text}</span>
+          </div>
+          <button
+            onClick={() => setNotification(null)}
+            className="text-slate-400 hover:text-slate-600 font-bold px-2 py-1 cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
       {/* Header Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl bg-white border border-slate-200/80 shadow-xs">
         <div>
@@ -239,7 +311,7 @@ export default function StudentAttendanceTab({
               Sesi absensi yang sedang dibuka oleh dosen pengampu. Klik tombol untuk langsung presensi.
             </p>
           </div>
-          <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-mono text-xs font-bold">
+          <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-xs font-bold">
             {activeEvents.length} Sesi Aktif
           </span>
         </div>
@@ -249,7 +321,7 @@ export default function StudentAttendanceTab({
             <span className="text-3xl block">⏳</span>
             <p className="text-sm font-bold text-slate-700">Belum Ada Sesi Presensi yang Terbuka</p>
             <p className="text-xs text-slate-400 max-w-md mx-auto">
-              Dosen belum mengaktifkan sesi absensi untuk kelas saat ini. Begitu dosen membuka barcode presensi, sesi akan otomatis muncul di sini.
+              Dosen belum membuka sesi absensi untuk kelas saat ini atau seluruh sesi perkuliahan telah berakhir.
             </p>
           </div>
         ) : (
@@ -268,8 +340,8 @@ export default function StudentAttendanceTab({
                       <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-mono text-[10px] font-extrabold uppercase">
                         Sesi Aktif
                       </span>
-                      <span className="text-[11px] font-bold text-slate-500 flex items-center gap-1">
-                        ⏱ Durasi: {ev.durationMin} Menit
+                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-md flex items-center gap-1">
+                        ⏱ {getRemainingTimeText(ev)}
                       </span>
                     </div>
 
@@ -277,9 +349,10 @@ export default function StudentAttendanceTab({
                       {ev.title}
                     </h4>
 
-                    <p className="text-xs text-slate-600 font-medium">
-                      Tanggal: {new Date(ev.date).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-                    </p>
+                    <div className="flex items-center justify-between text-xs text-slate-600 font-medium">
+                      <span>Tanggal: {new Date(ev.date).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                      <span className="text-slate-400 font-mono text-[11px]">Durasi: {ev.durationMin} Menit</span>
+                    </div>
                   </div>
 
                   <div className="pt-3 border-t border-emerald-100 flex items-center justify-between gap-3">
@@ -309,6 +382,80 @@ export default function StudentAttendanceTab({
           </div>
         )}
       </div>
+
+      {/* 2. Sesi Perkuliahan Tidak Aktif / Berakhir */}
+      {inactiveEvents.length > 0 && (
+        <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-xs space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-base font-extrabold text-slate-700 flex items-center gap-2">
+                <span>🔒</span> Sesi Perkuliahan Tidak Aktif / Telah Berakhir
+              </h3>
+              <p className="text-xs text-slate-400">
+                Sesi absensi yang durasi waktunya telah habis atau dinonaktifkan dosen.
+              </p>
+            </div>
+            <button
+              onClick={() => setShowInactiveList(!showInactiveList)}
+              className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-mono text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+            >
+              <span>{inactiveEvents.length} Sesi Selesai</span>
+              <span>{showInactiveList ? '▲ Sembunyikan' : '▼ Tampilkan'}</span>
+            </button>
+          </div>
+
+          {showInactiveList && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {inactiveEvents.map((ev) => {
+                const alreadyScanned = attendances.some((a) => a.eventId === ev.id);
+                return (
+                  <div
+                    key={ev.id}
+                    className="p-5 rounded-2xl border border-slate-200 bg-slate-50/70 shadow-2xs flex flex-col justify-between space-y-4"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="px-2 py-0.5 rounded-md bg-slate-200 text-slate-600 font-mono text-[10px] font-extrabold uppercase">
+                          Sesi Tidak Aktif / Berakhir
+                        </span>
+                        <span className="text-[11px] font-medium text-slate-400">
+                          Durasi: {ev.durationMin} Menit
+                        </span>
+                      </div>
+
+                      <h4 className="text-base font-bold text-slate-700 leading-snug">
+                        {ev.title}
+                      </h4>
+
+                      <p className="text-xs text-slate-500 font-medium">
+                        Tanggal: {new Date(ev.date).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                      </p>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-3">
+                      {alreadyScanned ? (
+                        <div className="w-full py-2.5 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-extrabold text-center flex items-center justify-center gap-1.5 border border-emerald-200">
+                          <svg className="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                          </svg>
+                          Kehadiran Anda Tercatat (Sesi Selesai)
+                        </div>
+                      ) : (
+                        <div className="w-full py-2.5 rounded-xl bg-slate-200/70 text-slate-500 text-xs font-bold text-center flex items-center justify-center gap-1.5 border border-slate-300/60">
+                          <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                          </svg>
+                          Waktu Presensi Selesai
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* 2. Riwayat Presensi Mahasiswa (Personal Attendance Log) */}
       <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-xs space-y-4">

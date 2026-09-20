@@ -267,11 +267,13 @@ export const api = {
       const queryString = query.toString() ? `?${query.toString()}` : '';
       return request<{ success: boolean; data: AttendanceRecord[]; meta?: any }>(`/attendances/event/${eventId}${queryString}`);
     },
-    getMe: async (params?: { page?: number; limit?: number; search?: string }) => {
+    getMe: async (params?: { page?: number; limit?: number; search?: string; sortBy?: string; sortOrder?: string }) => {
       const query = new URLSearchParams();
       if (params?.page) query.append('page', String(params.page));
       if (params?.limit) query.append('limit', String(params.limit));
       if (params?.search) query.append('search', params.search);
+      query.append('sortBy', params?.sortBy || 'scannedAt');
+      if (params?.sortOrder) query.append('sortOrder', params.sortOrder);
       const queryString = query.toString() ? `?${query.toString()}` : '';
       return request<{ success: boolean; data: AttendanceRecord[]; meta?: any }>(`/attendances/me${queryString}`);
     },

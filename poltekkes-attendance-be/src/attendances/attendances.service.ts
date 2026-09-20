@@ -48,6 +48,12 @@ export class AttendancesService {
     );
 
     if (now > eventEndTime) {
+      if (event.isActive) {
+        await this.prisma.event.update({
+          where: { id: event.id },
+          data: { isActive: false },
+        });
+      }
       throw new BadRequestException(
         'Waktu presensi untuk sesi ini telah berakhir',
       );
@@ -96,11 +102,20 @@ export class AttendancesService {
       page = 1,
       limit = 10,
       search,
-      sortBy = 'scannedAt',
       sortOrder = 'desc',
       eventId,
       studentId,
     } = query;
+
+    let sortField = query.sortBy;
+    if (!sortField || sortField === 'createdAt') {
+      sortField = 'scannedAt';
+    }
+    const validSortFields = ['scannedAt', 'id', 'eventId', 'studentId'];
+    if (!validSortFields.includes(sortField)) {
+      sortField = 'scannedAt';
+    }
+
     const skip = (page - 1) * limit;
 
     const where: Prisma.AttendanceWhereInput = {};
@@ -122,7 +137,7 @@ export class AttendancesService {
         where,
         skip,
         take: Number(limit),
-        orderBy: { [sortBy]: sortOrder.toLowerCase() },
+        orderBy: { [sortField]: sortOrder.toLowerCase() },
         include: {
           student: {
             select: {

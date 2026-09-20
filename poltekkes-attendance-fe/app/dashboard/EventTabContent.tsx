@@ -18,6 +18,12 @@ export default function EventTabContent({
   onDeleteClick,
   onQrClick, // Menerima fungsi trigger handler dari berkas utama
 }: EventTabContentProps) {
+  const isEventActive = (ev: EventItem) => {
+    if (!ev.isActive) return false;
+    const endTime = new Date(ev.date).getTime() + (ev.durationMin || 30) * 60 * 1000;
+    return Date.now() <= endTime;
+  };
+
   return (
     <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-4">
       {/* Header Section */}
@@ -39,22 +45,35 @@ export default function EventTabContent({
         {events.length === 0 ? (
           <p className="text-center py-6 text-xs text-gray-400">Belum ada agenda pertemuan atau event presensi.</p>
         ) : (
-          events.map((ev) => (
-            <div 
-              key={ev.id} 
-              className="border border-gray-200 p-4 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white shadow-sm gap-4 hover:border-gray-300 transition"
-            >
-              <div className="space-y-1">
-                <h4 className="font-bold text-sm text-gray-900">{ev.title}</h4>
-                <p className="text-xs text-gray-500 font-medium">
-                  📅 {new Date(ev.date).toLocaleString('id-ID')} | ⏳ Durasi: {ev.durationMin} Menit
-                </p>
-                {ev.scheduleId && (
-                  <p className="text-[10px] bg-gray-100 px-2 py-0.5 rounded text-gray-500 font-mono inline-block">
-                    Ref ID: {ev.scheduleId}
+          events.map((ev) => {
+            const active = isEventActive(ev);
+            return (
+              <div 
+                key={ev.id} 
+                className="border border-gray-200 p-4 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white shadow-sm gap-4 hover:border-gray-300 transition"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <h4 className="font-bold text-sm text-gray-900">{ev.title}</h4>
+                    {active ? (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-green-100 text-green-700 border border-green-200">
+                        ● Sesi Aktif
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-500 border border-gray-200">
+                        ○ Selesai / Tidak Aktif
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-gray-500 font-medium">
+                    📅 {new Date(ev.date).toLocaleString('id-ID')} | ⏳ Durasi: {ev.durationMin} Menit
                   </p>
-                )}
-              </div>
+                  {ev.scheduleId && (
+                    <p className="text-[10px] bg-gray-100 px-2 py-0.5 rounded text-gray-500 font-mono inline-block">
+                      Ref ID: {ev.scheduleId}
+                    </p>
+                  )}
+                </div>
               
               {/* Tombol Aksi CRUD Lengkap */}
               <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
@@ -78,8 +97,9 @@ export default function EventTabContent({
                 </button>
               </div>
             </div>
-          ))
-        )}
+          );
+        })
+      )}
       </div>
     </div>
   );

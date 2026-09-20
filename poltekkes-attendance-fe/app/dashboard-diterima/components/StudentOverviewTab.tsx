@@ -44,8 +44,14 @@ export default function StudentOverviewTab({
     (s) => s.day?.toUpperCase() === todayDayEnum
   );
 
-  // Active attendance sessions
-  const activeEvents = events.filter((e) => e.isActive);
+  // Active attendance sessions (hanya yang aktif dan durasi belum habis)
+  const isEventActive = (e: EventItem) => {
+    if (!e.isActive) return false;
+    const endTime = new Date(e.date).getTime() + (e.durationMin || 30) * 60 * 1000;
+    return Date.now() <= endTime;
+  };
+
+  const activeEvents = events.filter(isEventActive);
 
   // Total SKS calculation
   const totalSKS = courses.reduce((acc, c) => acc + (c.sks || 0), 0);
